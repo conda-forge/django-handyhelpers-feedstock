@@ -11,7 +11,14 @@ source:
 
 build:
   noarch: python
-  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  # The upstream sdist vendors its entire npm node_modules tree (including devDependencies)
+  # under handyhelpers/static/; @swc/core-linux-x64-gnu ships a prebuilt native addon that is
+  # dynamically linked against the host glibc, which is not relocatable/portable and trips
+  # conda-build's overlinking check. It isn't referenced by any Django template (only used as
+  # part of upstream's JS build tooling), so it's safe to drop.
+  script:
+    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    - rm -rf "$SP_DIR/handyhelpers/static/node_modules/@swc"
   number: 0
 
 requirements:
